@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "PR Detective — Spot the Fake Pull Request",
+  "short_name": "PR Detective",
+  "description": "Inspect simulated pull request diffs, spot hidden tricks, and decide whether to merge or report.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
