@@ -8,13 +8,11 @@ import "@primer/css/dist/branch-name.css";
 import "@primer/css/dist/navigation.css";
 import "@primer/css/dist/utilities.css";
 import "./style.css";
-import { createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { createActor } from "xstate";
 import { generateUsername } from "unique-username-generator";
 import { LEVELS, type DiffFile, type Level } from "./levels.ts";
 import { gameMachine, restoreGameSnapshot } from "./gameMachine.ts";
-import { HotkeysLayer } from "./hotkeys.ts";
+import { getReviewActionTargetIndex } from "./reviewNavigation.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const PLAYER_NAME_KEY = "pr-detective-player-name";
@@ -102,7 +100,7 @@ const ICON_PR =
 function avatar(name: string): string {
   let hue = 0;
   for (const ch of name) hue = (hue * 31 + ch.charCodeAt(0)) % 360;
-  return `<span class="avatar-fake" style="background:hsl(${hue} 55% 45%)">${escapeHtml(name[0].toUpperCase())}</span>`;
+  return `<span class="avatar-fake" style="background:hsl(${hue} 55% 45%)" aria-hidden="true">${escapeHtml(name[0].toUpperCase())}</span>`;
 }
 
 function escapeHtml(s: string): string {
@@ -152,13 +150,17 @@ function renderFile(file: DiffFile, reveal: boolean): string {
   </section>`;
 }
 
-function renderHud(preview = false): string {
+function renderHud(preview = false, progress = ""): string {
   return `<header class="Header">
     <div class="Header-inner">
-      <div class="Header-item Header-item--full"><span class="Header-link f4">🕵️ PR Detective</span></div>
-      ${preview ? "" : `<div class="Header-item player-name">Player&nbsp;<b>${escapeHtml(playerName)}</b></div>`}
+      ${progress}
+      ${preview ? "" : `<div class="Header-item player-name">${avatar(playerName)}<b>${escapeHtml(playerName)}</b></div>`}
     </div>
   </header>`;
+}
+
+function renderFooter(): string {
+  return `<footer class="site-footer"><span>made with</span><span class="footer-heart" aria-hidden="true">♥</span><span>by</span><a href="https://ananasy.it">ananasy.it</a></footer>`;
 }
 
 function renderIntro(): string {
@@ -192,26 +194,36 @@ function renderIntro(): string {
 }
 
 function renderRound(level: Level, preview = false): string {
-  const { index, queue, guess } = gameSnapshot.context;
+  const { index, queue, guess, score, streak } = gameSnapshot.context;
   const reveal = gameSnapshot.value === "reveal";
   const correct = guess === level.fake;
+  const progress = preview
+    ? ""
+    : `<div class="Header-item header-round-progress">
+        <div class="round-progress-meta" aria-live="polite" aria-atomic="true">
+          <span>Case <b>${index + 1}</b> of ${queue.length}</span>
+          <span>${score} right · ${streak} streak</span>
+        </div>
+        <progress class="round-progress-track" aria-label="Review progress" value="${index + 1}" max="${queue.length}">Case ${index + 1} of ${queue.length}</progress>
+      </div>`;
   const verdict = reveal
     ? `<div class="Box verdict ${correct ? "ok" : "bad"} p-3 mt-3">
-        <h2 class="h3 mb-2">${correct ? "✅ Correct" : "❌ Wrong"} — this PR was ${level.fake ? "FAKE 🚩" : "legit 👍"}</h2>
+        <h2 class="h3 mb-2">${correct ? "Correct" : "Incorrect"} - this PR was ${level.fake ? "FAKE" : "legitimate"}</h2>
         <p>${escapeHtml(level.explanation).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>
-        <button class="btn btn-primary action-button" data-action="next"><span>${index + 1 >= queue.length ? "See results" : "Next PR →"}</span><kbd class="action-shortcut" data-hotkey-hint="next" aria-hidden="true"></kbd></button>
+        ${level.source ? `<p class="muted mt-2">Research: <a href="${escapeHtml(level.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(level.source.label)}</a></p>` : ""}
+        <button class="btn btn-primary action-button" data-action="next" autofocus><span>${index + 1 >= queue.length ? "See results" : "Next PR"}</span></button>
       </div>`
     : preview
       ? ""
       : `<div class="Box mt-3 actions">
         <div class="Box-header"><b>Finish your review</b></div>
-        <div class="Box-body d-flex gap-2">
-          <button class="btn btn-primary flex-1 action-button" data-action="legit"><span>✔ Looks legit — merge</span><kbd class="action-shortcut" data-hotkey-hint="legit" aria-hidden="true"></kbd></button>
-          <button class="btn btn-danger flex-1 action-button" data-action="fake"><span>🚩 Fake — report</span><kbd class="action-shortcut" data-hotkey-hint="report" aria-hidden="true"></kbd></button>
+        <div class="Box-body d-flex gap-2" role="group" aria-label="Review decision" data-review-actions>
+          <button class="btn btn-primary flex-1 action-button" data-action="legit" data-review-action>LGTM</button>
+          <button class="btn btn-danger flex-1 action-button" data-action="fake" data-review-action>NEED MORE WORK</button>
         </div>
       </div>`;
   const fileCount = level.files.length;
-  return `${renderHud(preview)}<main class="pr ${preview ? "pr-preview" : ""}">
+  return `${renderHud(preview, progress)}<main class="pr ${preview ? "pr-preview" : ""}">
     <h1 class="f1-light mb-1">${escapeHtml(level.title)} <span class="color-fg-muted">#${1000 + (preview ? 0 : index * 7)}</span></h1>
     <div class="meta d-flex flex-items-center gap-2 pb-3">
       <span class="state-open">${ICON_PR} Open</span>
@@ -238,12 +250,23 @@ function renderDone(): string {
         : score >= max * 0.4
           ? "LGTM-er"
           : "Merge-button enthusiast";
-  return `<main class="Box card center p-5">
-    <h1>${score}/${max}</h1>
-    <h2>${rank}</h2>
-    <p class="muted">Best streak: ${best}🔥</p>
-    <button class="btn btn-primary btn-large" data-action="reset">Back to welcome</button>
-  </main>`;
+  const message =
+    score === max
+      ? "Perfect review. You spotted every trick in the diff."
+      : score >= max * 0.7
+        ? "Sharp eyes. You caught most of the sneaky stuff."
+        : "Every miss is a clue learned. Ready for another round?";
+  return `<main class="Box card center p-5 results-card" aria-labelledby="results-title">
+      <p class="results-kicker">Review complete</p>
+      <h1 class="results-score" id="results-title">${score}<span>/${max}</span></h1>
+      <h2>${rank}</h2>
+      <p class="results-message">${message}</p>
+      <p class="muted">Best streak: ${best}</p>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-large" data-action="start">Play again</button>
+        <button class="btn btn-large" data-action="reset">Back to welcome</button>
+      </div>
+    </main>`;
 }
 
 function render(): void {
@@ -255,7 +278,12 @@ function render(): void {
     const level = gameSnapshot.context.queue[gameSnapshot.context.index];
     app.innerHTML = level ? renderRound(level) : renderIntro();
   }
-  document.dispatchEvent(new Event("pr-detective:render"));
+  app.insertAdjacentHTML("beforeend", renderFooter());
+  if (gameSnapshot.value === "reveal") {
+    app.querySelector<HTMLButtonElement>('[data-action="next"]')?.focus();
+  } else if (gameSnapshot.value === "guess") {
+    app.querySelector<HTMLButtonElement>("[data-review-action]")?.focus();
+  }
 }
 
 function startGame(): void {
@@ -288,6 +316,27 @@ app.addEventListener("click", (event) => {
   else if (action === "next") nextRound();
 });
 
+app.addEventListener("keydown", (event) => {
+  const button = event.target;
+  if (!(button instanceof HTMLButtonElement) || !button.matches("[data-review-action]")) return;
+
+  const group = button.closest<HTMLElement>("[data-review-actions]");
+  if (!group) return;
+
+  const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>("[data-review-action]"));
+  const currentIndex = buttons.indexOf(button);
+  const targetIndex = getReviewActionTargetIndex(
+    event.key,
+    currentIndex,
+    buttons.map((item) => item.getBoundingClientRect()),
+    event.shiftKey,
+  );
+  if (targetIndex === null) return;
+
+  event.preventDefault();
+  buttons[targetIndex]?.focus();
+});
+
 app.addEventListener("submit", (event) => {
   const form = event.target as HTMLFormElement;
   if (form.id !== "start-form") return;
@@ -305,16 +354,3 @@ app.addEventListener("input", (event) => {
 });
 
 render();
-
-createRoot(document.querySelector<HTMLDivElement>("#hotkeys-root")!).render(
-  createElement(HotkeysLayer, {
-    actions: {
-      choose: (isFake) => {
-        if (gameSnapshot.value === "guess") submitGuess(isFake);
-      },
-      next: () => {
-        if (gameSnapshot.value === "reveal") nextRound();
-      },
-    },
-  }),
-);

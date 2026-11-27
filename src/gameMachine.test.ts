@@ -51,6 +51,30 @@ describe("gameMachine", () => {
     actor.stop();
   });
 
+  it("starts a fresh review directly from the results screen", () => {
+    const actor = createActor(gameMachine).start();
+    actor.send({ type: "START" });
+
+    for (let index = 0; index < LEVELS.length; index++) {
+      const level = actor.getSnapshot().context.queue[index];
+      actor.send({ type: "GUESS", isFake: level.fake });
+      actor.send({ type: "NEXT" });
+    }
+
+    actor.send({ type: "START" });
+    expect(actor.getSnapshot().value).toBe("guess");
+    expect(actor.getSnapshot().context).toMatchObject({
+      index: 0,
+      score: 0,
+      streak: 0,
+      best: 0,
+      guess: null,
+    });
+    expect(actor.getSnapshot().context.queue).toHaveLength(LEVELS.length);
+
+    actor.stop();
+  });
+
   it("restores a valid persisted snapshot and rejects invalid data", () => {
     const actor = createActor(gameMachine).start();
     actor.send({ type: "START" });

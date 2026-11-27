@@ -38,11 +38,48 @@ code {
 .Header-inner {
   box-sizing: border-box;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  gap: 16px;
   width: 100%;
   max-width: 1044px;
   margin-inline: auto;
   padding: 16px;
+}
+.header-round-progress {
+  display: flex;
+  flex: 0 1 260px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 140px;
+}
+.header-round-progress .round-progress-meta {
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.header-round-progress .round-progress-track {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  background: rgb(255 255 255 / 20%);
+}
+.header-round-progress .round-progress-track::-webkit-progress-bar {
+  background: transparent;
+}
+.header-round-progress .round-progress-track::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--bgColor-success-emphasis);
+  transition: inline-size 180ms ease-out;
+}
+.header-round-progress .round-progress-track::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--bgColor-success-emphasis);
+  transition: inline-size 180ms ease-out;
 }
 .state-open {
   display: inline-flex;
@@ -167,6 +204,36 @@ mark {
   font-size: 36px;
   margin: 0 0 16px;
 }
+.results-card {
+  text-align: center;
+}
+.results-kicker {
+  margin: 0 0 8px;
+  color: var(--fgColor-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card .results-score {
+  margin: 0 0 8px;
+  font-size: clamp(2.75rem, 12vw, 4rem);
+  line-height: 1;
+}
+.results-score span {
+  color: var(--fgColor-muted);
+  font-size: 0.65em;
+}
+.results-message {
+  margin: 12px 0 8px;
+}
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
 .muted {
   color: var(--fgColor-muted);
 }
@@ -261,8 +328,7 @@ mark {
   font: inherit;
   font-size: max(1rem, 1em);
 }
-.player-login-form input:focus-visible,
-.shortcuts-dialog button:focus-visible {
+.player-login-form input:focus-visible {
   outline: 3px solid #a78bfa;
   outline-offset: 3px;
 }
@@ -278,204 +344,89 @@ mark {
   color: var(--fgColor-danger);
 }
 .player-name {
-  max-width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  margin-inline-start: auto;
+}
+.player-name .avatar-fake {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+}
+.player-name b {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: 1012px;
+  margin: 28px auto 0;
+  padding: 18px 16px 24px;
+  border-top: 1px solid var(--borderColor-default);
+  color: var(--fgColor-muted);
+  font-size: 0.85rem;
+}
+.site-footer a {
+  margin-inline-start: 2px;
+  color: var(--fgColor-default);
+  font-weight: 600;
+  text-decoration-color: var(--borderColor-default);
+  text-underline-offset: 3px;
+}
+.site-footer a:hover {
+  color: var(--fgColor-accent);
+  text-decoration-color: currentColor;
+}
+.footer-heart {
+  color: var(--fgColor-danger);
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
 }
-.action-shortcut,
-.shortcut-row kbd,
-.shortcut-hint kbd {
-  padding: 3px 7px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 5px;
-  background: var(--bgColor-muted);
-  color: var(--fgColor-default);
-  font:
-    500 0.8rem ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
-  white-space: nowrap;
-}
-.action-shortcut {
-  padding: 2px 6px;
-  border-color: rgb(255 255 255 / 35%);
-  background: rgb(0 0 0 / 14%);
-  color: inherit;
-  font-size: 0.72rem;
-}
-.btn-danger .action-shortcut {
-  border-color: currentColor;
-  background: transparent;
-}
-.action-shortcut[hidden] {
-  display: none;
-}
-.shortcut-hints {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 16px));
-  z-index: 21;
+.round-progress-meta {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  max-width: min(520px, calc(100vw - 32px));
-  max-width: min(520px, calc(100dvw - 32px));
-}
-.shortcut-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 8px;
-  background: var(--bgColor-default);
-  box-shadow: 0 4px 16px rgb(18 13 30 / 14%);
-}
-.shortcut-hints:empty {
-  display: none;
-}
-
-.shortcuts-dialog {
+  width: 100%;
   box-sizing: border-box;
-  width: min(680px, calc(100vw - 32px));
-  max-height: min(80vh, 760px);
-  max-height: min(80dvh, 760px);
-  padding: 24px;
-  overflow-y: auto;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 14px;
-  background: var(--bgColor-default);
-  color: var(--fgColor-default);
-  box-shadow: 0 24px 80px rgb(8 6 16 / 32%);
-}
-.shortcuts-dialog:modal {
-  overscroll-behavior: contain;
-}
-.shortcuts-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgb(12 9 20 / 68%);
-  backdrop-filter: blur(4px);
-}
-.shortcuts-dialog-header {
-  display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
-}
-.shortcuts-dialog-header h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-.shortcuts-dialog .eyebrow {
-  margin: 0 0 4px;
-  color: var(--fgColor-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.dialog-close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 50%;
-  background: var(--bgColor-muted);
-  color: var(--fgColor-default);
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-.dialog-close-form {
-  margin: 0;
-}
-.shortcuts-description {
-  margin: 12px 0 20px;
-  color: var(--fgColor-muted);
-}
-.shortcuts-list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shortcut-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
   gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--borderColor-default);
-}
-.shortcut-row strong,
-.shortcut-status,
-.shortcut-error {
-  display: block;
-}
-.shortcut-status {
-  margin-top: 2px;
-  color: var(--fgColor-muted);
-  font-size: 0.8rem;
-}
-.shortcut-error {
-  margin-top: 4px;
-  color: var(--fgColor-danger);
-  font-size: 0.8rem;
-}
-.shortcut-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.shortcut-reset {
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--fgColor-muted);
-  cursor: pointer;
-}
-.shortcut-reset:hover {
-  color: var(--fgColor-default);
-  text-decoration: underline;
-}
-.shortcuts-footnote {
-  margin: 16px 0 0;
   color: var(--fgColor-muted);
   font-size: 0.85rem;
 }
-
+.round-progress-meta span:last-child {
+  text-align: left;
+}
 @media (max-width: 620px) {
-  .Header-item--full {
-    min-width: 0;
+  .Header-inner {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .header-round-progress {
+    flex: 1 1 100%;
   }
   .player-name {
-    display: none;
+    max-width: 100%;
   }
-  .shortcuts-dialog {
-    padding: 18px;
+  .actions .Box-body {
+    flex-direction: column;
   }
-  .shortcut-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .actions .action-button {
+    box-sizing: border-box;
+    width: 100%;
   }
-  .shortcut-actions {
-    grid-column: 1 / -1;
-    justify-self: end;
+  .results-actions {
+    flex-direction: column;
   }
 }
 
@@ -486,10 +437,6 @@ mark {
   button,
   .btn {
     min-height: 44px;
-  }
-  .dialog-close {
-    width: 44px;
-    height: 44px;
   }
 }
 
