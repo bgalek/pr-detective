@@ -12,6 +12,10 @@
   font-size: 1.5rem;
   font-weight: 500;
 }
+/* This static heading receives focus only to announce the results screen. */
+.results-summary h1[tabindex="-1"]:focus {
+  outline: none;
+}
 .results-summary-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
