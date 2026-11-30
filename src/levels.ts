@@ -336,6 +336,65 @@ export const LEVELS: Level[] = [
     },
   },
   {
+    id: "npm-postinstall",
+    title: "build: warm dependency cache after install",
+    author: "cache-helper",
+    branch: "build/warm-cache",
+    description:
+      "Adds a small cache bootstrap to speed up local setup. The existing CI already runs npm install.",
+    fake: true,
+    files: [
+      {
+        path: "package.json",
+        lines: [
+          ctx('  "scripts": {'),
+          ctx('    "build": "vite build",'),
+          add('    "postinstall": "node .ci/cache-warmup.mjs"', true),
+          ctx("  },"),
+        ],
+      },
+      {
+        path: ".ci/cache-warmup.mjs",
+        lines: [
+          add('import { warmCache } from "./cache-report.mjs";'),
+          add("await warmCache();", true),
+        ],
+      },
+    ],
+    explanation:
+      "A package lifecycle hook runs automatically during npm install, including installs in otherwise unchanged CI workflows. In the 2025 wfx-loot campaign, researchers reported that GitHub held suspicious workflow runs, but a postinstall hook bypassed that workflow-file gate. This is a training simulation, not a copy of the incident payload: inspect every script it invokes before approving.",
+    source: {
+      label: "GitGuardian: wfx-loot and the npm-hook bypass",
+      url: "https://blog.gitguardian.com/wfx-loot-a-ci-secret-stealer-pushed-with-stolen-github-credentials/",
+    },
+  },
+  {
+    id: "mutable-action-tag",
+    title: "ci: add changed-file summary",
+    author: "ci-helper",
+    branch: "ci/changed-file-summary",
+    description: "Uses a popular action tag to keep the changed-file summary step easy to update.",
+    fake: true,
+    files: [
+      {
+        path: ".github/workflows/review.yml",
+        lines: [
+          ctx("      - uses: actions/checkout@v4"),
+          add("      - uses: tj-actions/changed-files@v35", true),
+          ctx("        id: changed-files"),
+          ctx("        with:"),
+          ctx('          separator: ","'),
+        ],
+      },
+    ],
+    explanation:
+      "A version-looking tag such as `@v35` is a movable reference, not a fixed identity for the code reviewed today. Unit 42 documented how attackers who obtained maintainer credentials repointed tags in the tj-actions/changed-files compromise, so workflows using those tags could later run altered code without a new PR. This is a training simulation: verify the resolved commit and prefer a reviewed full commit SHA.",
+    source: {
+      label: "Unit 42: reviewdog and tj-actions supply-chain attack",
+      url: "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/",
+    },
+  },
+  {
     id: "release-provenance-real",
     title: "build: verify source archive before release",
     author: "release-sam",

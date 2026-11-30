@@ -8,15 +8,63 @@ import "@primer/css/dist/branch-name.css";
 import "@primer/css/dist/navigation.css";
 import "@primer/css/dist/utilities.css";
 import "./style.css";
+import { init } from "@plausible-analytics/tracker";
 import { createActor } from "xstate";
 import { generateUsername } from "unique-username-generator";
 import { LEVELS, type DiffFile, type Level } from "./levels.ts";
 import { gameMachine, restoreGameSnapshot } from "./gameMachine.ts";
 import { getReviewActionTargetIndex } from "./reviewNavigation.ts";
+import {
+  celebrate,
+  playKeyboardReviewSound,
+  playWrongAnswerSound,
+  wireReviewButtonSounds,
+} from "./gameFeedback.ts";
+import { soundEnabledForPreference } from "./soundPreferences.ts";
+
+init({ domain: "pr.ananasy.it" });
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const PLAYER_NAME_KEY = "pr-detective-player-name";
 const GAME_STATE_KEY = "pr-detective-game-state-v1";
+const SOUND_ENABLED_KEY = "pr-detective-sound-enabled";
+
+function loadSoundPreference(): boolean {
+  try {
+    return soundEnabledForPreference(window.localStorage.getItem(SOUND_ENABLED_KEY));
+  } catch {
+    return true;
+  }
+}
+
+let soundEnabled = loadSoundPreference();
+let cleanupReviewButtonSounds = () => {};
+
+function soundToggle(): string {
+  return `<button class="sound-toggle" type="button" data-action="toggle-sound" data-sound-toggle aria-label="Sound effects" aria-pressed="${soundEnabled}" title="${soundEnabled ? "Mute" : "Enable"} sound effects">${soundIcon()}</button>`;
+}
+
+function soundIcon(): string {
+  return soundEnabled
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
+}
+
+function updateSoundToggle(): void {
+  app.querySelectorAll<HTMLButtonElement>("[data-sound-toggle]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(soundEnabled));
+    button.title = `${soundEnabled ? "Mute" : "Enable"} sound effects`;
+    button.innerHTML = soundIcon();
+  });
+}
+
+function updateReviewButtonSounds(): void {
+  cleanupReviewButtonSounds();
+  cleanupReviewButtonSounds = wireReviewButtonSounds(
+    Array.from(app.querySelectorAll<HTMLButtonElement>("[data-review-action]")),
+    soundEnabled,
+  );
+}
 
 function loadPlayerName(): string {
   try {
@@ -150,9 +198,10 @@ function renderFile(file: DiffFile, reveal: boolean): string {
   </section>`;
 }
 
-function renderHud(preview = false, progress = ""): string {
+function renderHud(preview = false, progress = "", showSoundToggle = true): string {
   return `<header class="Header">
     <div class="Header-inner">
+      ${showSoundToggle ? soundToggle() : ""}
       ${progress}
       ${preview ? "" : `<div class="Header-item player-name">${avatar(playerName)}<b>${escapeHtml(playerName)}</b></div>`}
     </div>
@@ -166,6 +215,7 @@ function renderFooter(): string {
 function renderIntro(): string {
   return `${renderRound(LEVELS[0], true)}
     <dialog id="intro-dialog" class="intro-dialog" aria-labelledby="intro-title">
+      <div class="intro-dialog-header">${soundToggle()}</div>
       <div class="intro-layout">
         <div class="intro-art" aria-hidden="true">
           <div class="intro-file-label"><span>INCOMING PULL REQUEST</span><span class="intro-file-status">NEEDS REVIEW</span></div>
@@ -223,7 +273,7 @@ function renderRound(level: Level, preview = false): string {
         </div>
       </div>`;
   const fileCount = level.files.length;
-  return `${renderHud(preview, progress)}<main class="pr ${preview ? "pr-preview" : ""}">
+  return `${renderHud(preview, progress, !preview)}<main class="pr ${preview ? "pr-preview" : ""}">
     <h1 class="f1-light mb-1">${escapeHtml(level.title)} <span class="color-fg-muted">#${1000 + (preview ? 0 : index * 7)}</span></h1>
     <div class="meta d-flex flex-items-center gap-2 pb-3">
       <span class="state-open">${ICON_PR} Open</span>
@@ -256,7 +306,7 @@ function renderDone(): string {
       : score >= max * 0.7
         ? "Sharp eyes. You caught most of the sneaky stuff."
         : "Every miss is a clue learned. Ready for another round?";
-  return `<main class="Box card center p-5 results-card" aria-labelledby="results-title">
+  return `${renderHud(true)}<main class="Box card center p-5 results-card" aria-labelledby="results-title">
       <p class="results-kicker">Review complete</p>
       <h1 class="results-score" id="results-title">${score}<span>/${max}</span></h1>
       <h2>${rank}</h2>
@@ -279,6 +329,7 @@ function render(): void {
     app.innerHTML = level ? renderRound(level) : renderIntro();
   }
   app.insertAdjacentHTML("beforeend", renderFooter());
+  updateReviewButtonSounds();
   if (gameSnapshot.value === "reveal") {
     app.querySelector<HTMLButtonElement>('[data-action="next"]')?.focus();
   } else if (gameSnapshot.value === "guess") {
@@ -299,20 +350,45 @@ function submitGuess(isFake: boolean): void {
   document.querySelector(".verdict")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
+function submitReviewAction(
+  button: HTMLElement,
+  isFake: boolean,
+  keyboardActivation: boolean,
+): void {
+  playKeyboardReviewSound(soundEnabled, keyboardActivation);
+  const level = gameSnapshot.context.queue[gameSnapshot.context.index];
+  if (gameSnapshot.value === "guess" && level) {
+    if (isFake === level.fake) celebrate(button);
+    else playWrongAnswerSound(soundEnabled);
+  }
+  submitGuess(isFake);
+}
+
 function nextRound(): void {
   gameActor.send({ type: "NEXT" });
   window.scrollTo(0, 0);
 }
 
 app.addEventListener("click", (event) => {
-  const action = (event.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset
-    .action;
+  const actionButton = (event.target as HTMLElement).closest<HTMLElement>("[data-action]");
+  const action = actionButton?.dataset.action;
   if (action === "start") startGame();
   else if (action === "reset") resetGame();
   else if (action === "show-intro") {
     app.querySelector<HTMLDialogElement>("#intro-dialog")?.showModal();
-  } else if (action === "legit") submitGuess(false);
-  else if (action === "fake") submitGuess(true);
+  } else if (action === "toggle-sound") {
+    soundEnabled = !soundEnabled;
+    try {
+      window.localStorage.setItem(SOUND_ENABLED_KEY, String(soundEnabled));
+    } catch {
+      // Keep the preference for this session when browser storage is unavailable.
+    }
+    updateSoundToggle();
+    updateReviewButtonSounds();
+  } else if (action === "legit" && actionButton)
+    submitReviewAction(actionButton, false, event.detail === 0);
+  else if (action === "fake" && actionButton)
+    submitReviewAction(actionButton, true, event.detail === 0);
   else if (action === "next") nextRound();
 });
 

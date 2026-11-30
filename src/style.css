@@ -52,6 +52,7 @@ code {
   justify-content: center;
   gap: 4px;
   min-width: 140px;
+  margin-inline-end: auto;
 }
 .header-round-progress .round-progress-meta {
   color: rgb(255 255 255 / 78%);
@@ -348,7 +349,6 @@ mark {
   align-items: center;
   gap: 8px;
   max-width: 220px;
-  margin-inline-start: auto;
 }
 .player-name .avatar-fake {
   flex: 0 0 28px;
@@ -407,6 +407,47 @@ mark {
 .round-progress-meta span:last-child {
   text-align: left;
 }
+.sound-toggle {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  cursor: pointer;
+}
+.Header-inner > .sound-toggle {
+  margin-inline-start: 0;
+}
+.Header-inner > .sound-toggle:only-child {
+  margin-inline-start: auto;
+}
+.sound-toggle:hover {
+  background: rgb(255 255 255 / 16%);
+}
+.sound-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.sound-toggle:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 3px;
+}
+.intro-dialog-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 12px;
+  background: #101827;
+}
 @media (max-width: 620px) {
   .Header-inner {
     flex-wrap: wrap;
@@ -414,9 +455,27 @@ mark {
   }
   .header-round-progress {
     flex: 1 1 100%;
+    min-width: 0;
+    order: 3;
+    margin-inline-end: 0;
   }
   .player-name {
-    max-width: 100%;
+    max-width: min(100%, 220px);
+    order: 1;
+    margin-inline-start: 0;
+  }
+  .Header-inner > .sound-toggle:not(:only-child) {
+    order: 2;
+    margin-inline-start: auto;
+  }
+  .tabs {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .tabs > span {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    white-space: nowrap;
   }
   .actions .Box-body {
     flex-direction: column;
@@ -464,6 +523,9 @@ mark {
   overscroll-behavior: contain;
   background: rgb(10 15 32 / 64%);
   backdrop-filter: blur(7px) saturate(0.7);
+}
+.intro-dialog-header .sound-toggle {
+  border-color: rgb(255 255 255 / 28%);
 }
 .intro-layout {
   display: grid;

@@ -11,7 +11,10 @@
     "prepare": "vp config"
   },
   "dependencies": {
+    "@hiseb/confetti": "^2.2.0",
+    "@plausible-analytics/tracker": "^0.4.7",
     "@primer/css": "^22.3.3",
+    "button-sounds": "^1.0.0",
     "unique-username-generator": "^1.5.1",
     "xstate": "^5.33.4"
   },
