@@ -25,11 +25,9 @@ describe("review action keyboard navigation", () => {
     expect(getReviewActionTargetIndex("ArrowDown", 0, horizontalButtons)).toBeNull();
   });
 
-  it("loops Tab and Shift+Tab between the review buttons", () => {
-    expect(getReviewActionTargetIndex("Tab", 0, horizontalButtons)).toBe(1);
-    expect(getReviewActionTargetIndex("Tab", 1, horizontalButtons)).toBe(0);
-    expect(getReviewActionTargetIndex("Tab", 0, horizontalButtons, true)).toBe(1);
-    expect(getReviewActionTargetIndex("Tab", 1, horizontalButtons, true)).toBe(0);
+  it("leaves Tab to the browser so players can leave the decision group", () => {
+    expect(getReviewActionTargetIndex("Tab", 0, horizontalButtons)).toBeNull();
+    expect(getReviewActionTargetIndex("Tab", 1, horizontalButtons)).toBeNull();
   });
 
   it("ignores unrelated keys and invalid focus positions", () => {

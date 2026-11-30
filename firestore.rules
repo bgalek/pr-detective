@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validScoreEntry() {
+      return request.resource.data.keys().hasAll([
+          'displayName',
+          'score',
+          'best',
+          'completedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'score',
+          'best',
+          'completedAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 24
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 22
+        && request.resource.data.best is int
+        && request.resource.data.best >= 0
+        && request.resource.data.best <= request.resource.data.score
+        && request.resource.data.completedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && validScoreEntry();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

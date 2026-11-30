@@ -4,13 +4,8 @@ export function getReviewActionTargetIndex(
   key: string,
   currentIndex: number,
   bounds: readonly ReviewActionBounds[],
-  shiftKey = false,
 ): number | null {
   if (currentIndex < 0 || currentIndex >= bounds.length || bounds.length < 2) return null;
-
-  if (key === "Tab") {
-    return (currentIndex + (shiftKey ? -1 : 1) + bounds.length) % bounds.length;
-  }
 
   const directions: Record<string, { axis: "x" | "y"; sign: number }> = {
     ArrowLeft: { axis: "x", sign: -1 },
