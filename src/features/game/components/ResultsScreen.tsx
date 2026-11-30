@@ -191,11 +191,6 @@ export default function ResultsScreen({
                     {level.files.map(function reviewFile(file) {
                       return <DiffFileView key={file.path} file={file} reveal />;
                     })}
-                    {level.source && (
-                      <a href={level.source.url} target="_blank" rel="noopener noreferrer">
-                        Read the research: {level.source.label}
-                      </a>
-                    )}
                   </div>
                 </details>
               );

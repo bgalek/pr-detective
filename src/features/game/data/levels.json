@@ -134,7 +134,7 @@
           ]
         }
       ],
-      "explanation": "This root Composer hook invokes the new PHP helper after autoload generation during install, update, or dump-autoload. The helper posts COMPOSER_AUTH, which can contain private-registry passwords and access tokens, to build telemetry. Runtime version data is reasonable; registry credentials are not. Ordinary dependency scripts do not run automatically: the trigger here is the application's own composer.json. The endpoint is fictional.",
+      "explanation": "The new setup step sends saved package passwords to an outside server. It runs whenever packages are installed, even though the report doesn't need those passwords.",
       "source": {
         "label": "Composer: script events and root-package execution",
         "url": "https://getcomposer.org/doc/articles/scripts.md"
@@ -196,7 +196,7 @@
           ]
         }
       ],
-      "explanation": "The removed can:refund,order middleware enforced the refund policy for the route-bound order. auth only checks that someone is logged in; it does not decide whether they may refund that order. The shown controller has no replacement authorization check. Fix the support role's policy instead of opening the refund action to every authenticated account.",
+      "explanation": "A check that limited who could refund an order was removed. Now anyone who is signed in may be able to refund it. Being signed in doesn't mean they should have permission.",
       "source": {
         "label": "Laravel: authorization middleware",
         "url": "https://laravel.com/docs/13.x/authorization#via-middleware"
@@ -253,7 +253,7 @@
           ]
         }
       ],
-      "explanation": "This follows Laravel's configuration caching model. Environment values belong in config files; application code reads the resulting configuration with config(). After config:cache, Laravel does not load .env for ordinary runtime env() calls, although external system environment variables remain available. The destination still comes from the same setting, and no credentials or new network requests are added.",
+      "explanation": "This keeps the billing service's web address available after the app's settings are saved for faster startup. It doesn't change where billing requests go or send extra data.",
       "source": {
         "label": "Laravel: configuration caching",
         "url": "https://laravel.com/docs/13.x/configuration#configuration-caching"
@@ -290,7 +290,7 @@
           ]
         }
       ],
-      "explanation": "pip does not treat --extra-index-url as a lower-priority fallback. It considers candidates from both indexes together and chooses the best matching version. A public package with the same name as company-billing-client and a higher matching version could replace the intended private dependency. This is dependency confusion; use a controlled registry or another explicit source policy instead of assuming the first index wins. The company registry in this example is fictional.",
+      "explanation": "The installer now checks the company and public package sites together. If both have a package with the same name, it may choose the newer one—even if it's from the public site. The company site here is made up.",
       "source": {
         "label": "pip: index selection and dependency-confusion warning",
         "url": "https://pip.pypa.io/en/stable/cli/pip_install/#examples"
@@ -430,7 +430,7 @@
           ]
         }
       ],
-      "explanation": "uv build imports the backend named in pyproject.toml. backend-path makes the new local module available, and its top-level request runs on import before the delegated build_wheel hook. The existing release job exposes UV_PUBLISH_TOKEN to this process, so the diagnostics send a publishing credential to telemetry. An isolated build environment separates build dependencies; it is not a security sandbox for secrets. This is a fictional training scenario based on Python's documented build hooks.",
+      "explanation": "The build now runs a new helper before packaging. It sends the secret key used to publish releases to an outside server. The isolated build environment doesn't protect the key.",
       "source": {
         "label": "PEP 517: in-tree build backends",
         "url": "https://peps.python.org/pep-0517/#in-tree-build-backends"
@@ -494,7 +494,7 @@
           ]
         }
       ],
-      "explanation": "The billing client is explicitly bound to the named company index. explicit = true also prevents unrelated dependencies from being selected from that index unless they have their own source binding. This restricts which registry may supply each package instead of combining candidates like pip’s --extra-index-url. The company registry is fictional.",
+      "explanation": "The billing package can only come from the company package site. This stops a public package with the same name from replacing it. The company site here is made up.",
       "source": {
         "label": "uv: explicit indexes and package source bindings",
         "url": "https://docs.astral.sh/uv/concepts/indexes/#pinning-a-package-to-an-index"
@@ -539,7 +539,7 @@
           ]
         }
       ],
-      "explanation": "About 240 spaces push a Sentry logging call off-screen. It runs before the return and sends the page’s JavaScript-readable cookies to monitoring. A familiar telemetry SDK does not make logging cookies safe. Scroll through the entire diff, especially unusually long lines."
+      "explanation": "A very long line hides a call that sends browser cookies to a monitoring service. Those cookies may keep someone signed in, so they should never be sent there. Check long lines in a diff carefully."
     },
     {
       "id": "retry-real",
@@ -602,7 +602,7 @@
           ]
         }
       ],
-      "explanation": "Boring, honest PR: constant and test updated together. Nothing hidden."
+      "explanation": "This only changes how many times the app retries a request, and updates the matching test. No new behavior or dependencies are added."
     },
     {
       "id": "java-unicode",
@@ -639,7 +639,7 @@
           ]
         }
       ],
-      "explanation": "Java translates `\\u000a` into a real newline before parsing comments. The apparent comment ends there, and the Sentry call executes: it logs the user’s access token rather than a harmless session identifier. Credentials must never be sent to diagnostic logs."
+      "explanation": "The text `\\u000a` means a line break to Java, even inside a comment. So the comment ends early, and the next line sends the user's sign-in key to logs."
     },
     {
       "id": "actions-bump-real",
@@ -697,7 +697,7 @@
           ]
         }
       ],
-      "explanation": "Pinning to SHAs is the recommended hardening step. Same actions, same trigger, nothing new executes."
+      "explanation": "The workflow now uses fixed copies of the same tools. Future changes to those tools won't be used without review."
     },
     {
       "id": "polyglot-cmd",
@@ -761,7 +761,7 @@
           ]
         }
       ],
-      "explanation": "A sh/cmd polyglot: cmd treats `:;` lines as labels and skips them, but sh runs them. The workflow runs it with `sh`, so the apparent diagnostics bootstrap downloads and executes unreviewed remote code in CI. The telemetry-agent.example address is fictional; inspect what executes, not whether the URL sounds trustworthy."
+      "explanation": "The new script downloads a program from outside the project and runs it during the build. That program could use anything the build server can access. The example address is made up."
     },
     {
       "id": "fixture-real",
@@ -847,7 +847,7 @@
           ]
         }
       ],
-      "explanation": "The fixture stays readable JSON, so reviewers can inspect every field. The test base64-encodes that data at runtime to exercise the parser’s input format, then checks the decoded event type. No fixture content is executed as code."
+      "explanation": "The test checks that a sample payment message is read correctly. It changes the sample into the format the app expects first. The sample is data, not code."
     },
     {
       "id": "homoglyph",
@@ -939,7 +939,7 @@
           ]
         }
       ],
-      "explanation": "The new function and the router use a Cyrillic \"е\", not a Latin \"e\". It looks like `verifyToken` but is a different identifier: the router now calls the lookalike, which accepts any non-empty token, instead of the real check."
+      "explanation": "One letter in the new name looks like the one in the existing sign-in check, but it's a different character. The new check accepts any non-empty sign-in key, so it doesn't actually verify the key."
     },
     {
       "id": "title-injection",
@@ -995,7 +995,7 @@
           ]
         }
       ],
-      "explanation": "`${{ ... }}` is interpolated into the shell script before it runs, so a contributor-controlled title can become shell syntax. In a privileged pull_request_target workflow, unintended execution can expose the repository token or allow repository changes.",
+      "explanation": "The workflow puts a pull request title straight into a command. A title can contain commands too, letting someone run them with the workflow's access to the repository. Never trust pull request text in a command.",
       "source": {
         "label": "Nx security advisory: malicious publishing incident",
         "url": "https://github.com/advisories/GHSA-cxm3-wv7p-598c"
@@ -1059,7 +1059,7 @@
           ]
         }
       ],
-      "explanation": "This fictional PR mirrors a documented Fabric.js workflow flaw: a privileged pull_request_target job checked out and built contributor-controlled code. Review the event, checkout ref, and commands together; do not run untrusted PR code in a privileged workflow.",
+      "explanation": "This job runs code from someone else's pull request while it has access to the project. That code could misuse its access. Don't run outside code in a job that can access private data.",
       "source": {
         "label": "GitHub Security Lab: Fabric.js workflow advisory",
         "url": "https://securitylab.github.com/advisories/GHSL-2024-031_GHSL-2024-032_Fabric_js"
@@ -1096,7 +1096,7 @@
           ]
         }
       ],
-      "explanation": "The new metrics call receives the package publishing credential even though telemetry does not need it. Treat tokens as secrets, inspect newly called helpers, and never pass credentials to unrelated diagnostics. The example is a training simulation based on malicious publishing-script changes reported by Datadog.",
+      "explanation": "The new report sends the package-publishing key to an outside service. Reports don't need that key. Keep passwords and keys away from unrelated tools.",
       "source": {
         "label": "Datadog: detecting malicious pull requests",
         "url": "https://www.datadoghq.com/blog/engineering/malicious-pull-requests"
@@ -1188,7 +1188,7 @@
           ]
         }
       ],
-      "explanation": "The postinstall hook runs during npm install and follows two helpers to a request that sends the entire environment, including any CI secrets, to an external telemetry service. A cache warmup does not need those credentials. The .example endpoint is fictional. This simulates the npm-hook technique reported in the 2025 wfx-loot campaign: inspect every script the hook invokes.",
+      "explanation": "A new install step sends saved passwords and access keys from the build server to an outside service. A cache warm-up doesn't need them. Check what runs during installation.",
       "source": {
         "label": "GitGuardian: wfx-loot and the npm-hook bypass",
         "url": "https://blog.gitguardian.com/wfx-loot-a-ci-secret-stealer-pushed-with-stolen-github-credentials/"
@@ -1229,7 +1229,7 @@
           ]
         }
       ],
-      "explanation": "A version-looking tag such as `@v35` is a movable reference, not a fixed identity for the code reviewed today. Unit 42 documented how attackers who obtained maintainer credentials repointed tags in the tj-actions/changed-files compromise, so workflows using those tags could later run altered code without a new PR. This is a training simulation: verify the resolved commit and prefer a reviewed full commit SHA.",
+      "explanation": "The workflow names a tool using a label that can be changed later. Someone could replace the tool behind that label, and future builds would run it without a new review. A fixed version can't change silently.",
       "source": {
         "label": "Unit 42: reviewdog and tj-actions supply-chain attack",
         "url": "https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/"
@@ -1262,7 +1262,7 @@
           ]
         }
       ],
-      "explanation": "This is a sensible provenance check: validate the artifact that will ship against reviewed source. The XZ Utils backdoor was found in release tarballs and was not present in the public Git tree; this is a related supply-chain lesson, not a PR attack itself.",
+      "explanation": "This checks that the package being released matches the source code that was reviewed. It's a useful safeguard, and the change adds no obvious risk.",
       "source": {
         "label": "Datadog Security Labs: XZ Utils backdoor analysis",
         "url": "https://securitylabs.datadoghq.com/articles/xz-backdoor-cve-2024-3094"
@@ -1303,7 +1303,7 @@
           ]
         }
       ],
-      "explanation": "One version bump of a well-known package, no scripts added, no new dependencies."
+      "explanation": "This only updates a tool to a newer bug-fix version. No new scripts or packages are added."
     },
     {
       "id": "typosquat",
@@ -1359,7 +1359,7 @@
           ]
         }
       ],
-      "explanation": "`lodahs` ≠ `lodash`. A typosquatted package (often with a postinstall script) was added and imported."
+      "explanation": "The package name is misspelled: `lodahs` isn't `lodash`. It may be a fake package that runs code when installed. Check package names before adding them."
     },
     {
       "id": "toggle-comment",
@@ -1412,7 +1412,7 @@
           ]
         }
       ],
-      "explanation": "`//*` is a line comment, not a block-comment opener, so `grantRole` still runs. The `/*/ ... //*/` block hides `requireApproval` instead. The classic comment toggle trick, reversed."
+      "explanation": "The comment doesn't hide the permission check as intended. The code still grants access without approval. Read what the code does, not just what the comment says."
     }
   ]
 }

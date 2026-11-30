@@ -99,14 +99,6 @@ export default function RoundScreen({
               {level.fake ? "This PR introduces a security risk." : "This PR is safe to merge."}
             </h2>
             <p>{formatExplanation(level.explanation)}</p>
-            {level.source && (
-              <p className="muted mt-2">
-                Research:{" "}
-                <a href={level.source.url} target="_blank" rel="noopener noreferrer">
-                  {level.source.label}
-                </a>
-              </p>
-            )}
             <button
               className="btn btn-primary action-button"
               type="button"
