@@ -1,6 +1,8 @@
 import { assign, setup } from "xstate";
 import { LEVELS, type Level } from "./data/levels.ts";
 
+export const GAME_ROUND_COUNT = 10;
+
 export type GameContext = {
   gameId: string;
   queue: Level[];
@@ -17,7 +19,7 @@ type GameEvent = { type: "START" } | { type: "GUESS"; isFake: boolean } | { type
 function newGameContext(): GameContext {
   return {
     gameId: crypto.randomUUID(),
-    queue: shuffle(LEVELS),
+    queue: shuffle(LEVELS).slice(0, GAME_ROUND_COUNT),
     index: 0,
     score: 0,
     guess: null,

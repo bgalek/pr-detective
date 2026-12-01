@@ -46,10 +46,10 @@ export default function GameHeader({
           className="game-brand"
           href="/"
           onClick={goHome}
-          aria-label={restartOnHome ? "PR Detective — play again" : "PR Detective home"}
+          aria-label={restartOnHome ? "LGTM Game — play again" : "LGTM Game home"}
         >
           <img src="/pr-detective-icon.svg" width="32" height="32" alt="" />
-          PR Detective
+          LGTM Game
         </a>
         {progress && (
           <div className="header-round-progress">

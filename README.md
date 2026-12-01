@@ -1,19 +1,19 @@
-# PR Detective
+# LGTM Game
 
 Would you merge this pull request?
 
-PR Detective is a code-review awareness game. Read a contributor’s description, inspect the diff, and decide whether the change belongs in the codebase. A routine fix might hide a security risk. An unfamiliar change might be perfectly reasonable.
+LGTM Game is a code-review awareness game. Read a contributor’s description, inspect the diff, and decide whether the change belongs in the codebase. A routine fix might hide a security risk. An unfamiliar change might be perfectly reasonable.
 
-**[Play PR Detective](https://pr.ananasy.it)**
+**[Play LGTM Game](https://pr.ananasy.it)**
 
 ## How to play
 
 1. Read the pull request and inspect its changed files.
-2. Choose **LGTM** to approve it or **Request changes** to flag a risk.
+2. Choose **Looks Good To Me!** to approve it or **Request changes** to flag a risk.
 3. Read the explanation and take another look at the highlighted clues.
 4. Finish your review to see your score and revisit the decisions you missed.
 
-You can optionally enter a public nickname to add your score to the leaderboard. Nothing is submitted until you choose **Save my score**. No account required.
+Each game randomly selects 10 challenges from the 22-case bank.
 
 ## What you’ll practice
 
@@ -25,7 +25,7 @@ The pull requests are fictional training scenarios informed by security research
 
 ## Play together
 
-Use PR Detective for a team review exercise, a workshop, or a challenge at a shared tablet. Compare decisions and discuss which clues changed your mind.
+Use LGTM Game for a team review exercise, a workshop, or a challenge at a shared tablet. Compare decisions and discuss which clues changed your mind.
 
 Refreshing keeps your place. **Play again** starts a fresh game for the next player. If a game is left inactive, a warning gives the player a chance to keep their progress before it restarts.
 

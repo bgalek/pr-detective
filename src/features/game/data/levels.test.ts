@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { LEVELS } from "./levels.ts";
-import rules from "../../../../firestore.rules?raw";
 
 describe("editable JSON cases", function () {
   it("has enough uniquely identified cases for a complete game", function () {
@@ -14,9 +13,8 @@ describe("editable JSON cases", function () {
     ).toBe(LEVELS.length);
   });
 
-  it("keeps the Firestore score limit in sync with the full case bank", function () {
-    const limit = rules.match(/request\.resource\.data\.score <= (\d+)/);
-    expect(Number(limit?.[1])).toBe(LEVELS.length);
+  it("provides 22 challenges for each 10-challenge game", function () {
+    expect(LEVELS).toHaveLength(22);
   });
 
   it.each(LEVELS)("validates the complete data shape for $id", function validCase(level) {

@@ -38,7 +38,7 @@ export default function ReviewActions({ onGuess }: { onGuess: (isFake: boolean) 
           onClick={approve}
           onKeyDown={handleKeyDown}
         >
-          LGTM
+          Looks Good To Me!
         </button>
         <button
           className="btn btn-danger flex-1 action-button"

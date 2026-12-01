@@ -61,7 +61,6 @@ export default function App() {
       <Suspense fallback={null}>
         {snapshot.matches("done") ? (
           <ResultsScreen
-            gameId={gameId}
             score={score}
             max={queue.length}
             answers={answers}

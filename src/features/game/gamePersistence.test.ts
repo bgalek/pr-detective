@@ -1,7 +1,6 @@
 import { createActor } from "xstate";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { gameMachine } from "./gameMachine.ts";
-import { LEVELS } from "./data/levels.ts";
+import { GAME_ROUND_COUNT, gameMachine } from "./gameMachine.ts";
 import {
   GAME_STORAGE_KEY,
   loadGameSnapshot,
@@ -14,49 +13,22 @@ afterEach(function cleanup() {
 });
 
 describe("saved games", function () {
-  it("preserves the original case order and appends new cases to an active run", function () {
-    const originalIds = [
-      "whitespace",
-      "retry-real",
-      "java-unicode",
-      "actions-bump-real",
-      "polyglot-cmd",
-      "fixture-real",
-      "homoglyph",
-      "title-injection",
-      "fabric-build-stats",
-      "publish-token-metrics",
-      "npm-postinstall",
-      "mutable-action-tag",
-      "release-provenance-real",
-      "dep-bump-real",
-      "typosquat",
-      "toggle-comment",
-    ];
+  it("preserves the selected case order for an active run", function () {
     const actor = createActor(gameMachine).start();
     const context = actor.getSnapshot().context;
-    const queue = originalIds.map(function originalCase(id) {
-      return LEVELS.find(function matching(level) {
-        return level.id === id;
-      })!;
-    });
     const restored = restoreGameSnapshot({
-      version: 1,
-      snapshot: { ...actor.getPersistedSnapshot(), context: { ...context, queue } },
+      version: 2,
+      snapshot: { ...actor.getPersistedSnapshot(), context },
     });
-    expect(
-      restored?.context.queue.slice(0, originalIds.length).map(function id(level) {
-        return level.id;
-      }),
-    ).toEqual(originalIds);
-    expect(restored?.context.queue).toHaveLength(LEVELS.length);
+    expect(restored?.context.queue).toEqual(context.queue);
+    expect(restored?.context.queue).toHaveLength(GAME_ROUND_COUNT);
     expect(
       new Set(
         restored?.context.queue.map(function id(level) {
           return level.id;
         }),
       ).size,
-    ).toBe(LEVELS.length);
+    ).toBe(GAME_ROUND_COUNT);
     expect(restored?.context.gameId).toBe(context.gameId);
     actor.stop();
   });
@@ -65,7 +37,7 @@ describe("saved games", function () {
     const actor = createActor(gameMachine).start();
     const snapshot = actor.getPersistedSnapshot();
     const restored = restoreGameSnapshot({
-      version: 1,
+      version: 2,
       snapshot: { ...snapshot, context: { ...actor.getSnapshot().context, streak: 4, best: 8 } },
     });
     expect(restored?.context.queue[0].id).toBe(actor.getSnapshot().context.queue[0].id);
@@ -76,7 +48,7 @@ describe("saved games", function () {
   it("restores the initial shuffle without cycling the first case", function () {
     const actor = createActor(gameMachine).start();
     const snapshot = restoreGameSnapshot(
-      JSON.parse(JSON.stringify({ version: 1, snapshot: actor.getPersistedSnapshot() })),
+      JSON.parse(JSON.stringify({ version: 2, snapshot: actor.getPersistedSnapshot() })),
     );
     const restored = createActor(gameMachine, { snapshot }).start();
     expect(
@@ -98,7 +70,7 @@ describe("saved games", function () {
     const actor = createActor(gameMachine).start();
     const first = actor.getSnapshot().context.queue[0];
     actor.send({ type: "GUESS", isFake: first.fake });
-    const snapshot = restoreGameSnapshot({ version: 1, snapshot: actor.getPersistedSnapshot() });
+    const snapshot = restoreGameSnapshot({ version: 2, snapshot: actor.getPersistedSnapshot() });
     const restored = createActor(gameMachine, { snapshot }).start();
     expect(restored.getSnapshot().matches("reveal")).toBe(true);
     expect(restored.getSnapshot().context).toMatchObject({
@@ -118,7 +90,7 @@ describe("saved games", function () {
       actor.send({ type: "GUESS", isFake: level.fake });
       actor.send({ type: "NEXT" });
     }
-    const snapshot = restoreGameSnapshot({ version: 1, snapshot: actor.getPersistedSnapshot() });
+    const snapshot = restoreGameSnapshot({ version: 2, snapshot: actor.getPersistedSnapshot() });
     const restored = createActor(gameMachine, { snapshot }).start();
     expect(restored.getSnapshot().matches("done")).toBe(true);
     expect(restored.getSnapshot().context.score).toBe(actor.getSnapshot().context.queue.length);
@@ -134,7 +106,7 @@ describe("saved games", function () {
     const actor = createActor(gameMachine).start();
     const { gameId: _gameId, ...legacyContext } = actor.getSnapshot().context;
     const restored = restoreGameSnapshot({
-      version: 1,
+      version: 2,
       snapshot: { ...actor.getPersistedSnapshot(), context: legacyContext },
     });
     expect(restored?.context.gameId).toMatch(/^[\da-f-]{36}$/i);
@@ -148,19 +120,26 @@ describe("saved games", function () {
     const snapshot = actor.getPersistedSnapshot();
     expect(restoreGameSnapshot(null)).toBeUndefined();
     expect(restoreGameSnapshot({ version: 0, snapshot })).toBeUndefined();
+    expect(restoreGameSnapshot({ version: 1, snapshot })).toBeUndefined();
     expect(
-      restoreGameSnapshot({ version: 1, snapshot: { ...snapshot, value: "unknown" } }),
+      restoreGameSnapshot({ version: 2, snapshot: { ...snapshot, value: "unknown" } }),
     ).toBeUndefined();
     const context = actor.getSnapshot().context;
     expect(
       restoreGameSnapshot({
-        version: 1,
+        version: 2,
         snapshot: { ...snapshot, context: { ...context, queue: [] } },
       }),
     ).toBeUndefined();
     expect(
       restoreGameSnapshot({
-        version: 1,
+        version: 2,
+        snapshot: { ...snapshot, context: { ...context, queue: context.queue.slice(1) } },
+      }),
+    ).toBeUndefined();
+    expect(
+      restoreGameSnapshot({
+        version: 2,
         snapshot: { ...snapshot, context: { ...context, index: 2 } },
       }),
     ).toBeUndefined();

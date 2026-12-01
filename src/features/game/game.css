@@ -289,6 +289,84 @@ mark {
 .verdict .action-button {
   margin-top: 8px;
 }
+.results-page {
+  max-width: 1012px;
+  margin: 36px auto 0;
+  padding: 0 16px 24px;
+}
+.results-summary {
+  padding-bottom: 0;
+}
+.results-summary h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.results-summary h1[tabindex="-1"]:focus {
+  outline: none;
+}
+.results-summary-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 48px;
+}
+.results-score {
+  margin: 0;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.results-score strong {
+  font-size: clamp(3.5rem, 9vw, 5rem);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.results-score span {
+  color: var(--fgColor-muted);
+  font-size: 1.15rem;
+}
+.results-rank {
+  margin: 12px 0 8px;
+  font-size: 1.25rem;
+}
+.results-summary .action-button {
+  margin: 0;
+}
+.results-summary-detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.case-recap {
+  margin-top: 48px;
+}
+.case-recap > h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+.case-recap details {
+  margin-top: 12px;
+}
+.case-recap summary {
+  padding: 16px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.case-recap summary:hover {
+  background: var(--bgColor-muted);
+}
+.case-recap summary span {
+  display: block;
+  margin: 4px 0 0 16px;
+  color: var(--fgColor-muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.case-recap .Box-body > p {
+  max-width: 80ch;
+  line-height: 1.75;
+}
 @media (max-width: 620px) {
   .Header-inner {
     flex-wrap: wrap;
@@ -328,6 +406,16 @@ mark {
     width: 100%;
   }
   .verdict .action-button {
+    width: 100%;
+  }
+  .results-page {
+    margin-top: 24px;
+  }
+  .results-summary-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .results-summary .action-button {
     width: 100%;
   }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "PR Detective cases",
+  "title": "LGTM Game cases",
   "type": "object",
   "required": ["levels"],
   "additionalProperties": false,
@@ -38,7 +38,7 @@
         "description": { "type": "string", "minLength": 1 },
         "fake": {
           "type": "boolean",
-          "description": "true = Request changes is correct; false = LGTM is correct."
+          "description": "true = Request changes is correct; false = Looks Good To Me! is correct."
         },
         "explanation": { "type": "string", "minLength": 1 },
         "source": {

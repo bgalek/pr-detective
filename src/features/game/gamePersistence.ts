@@ -1,9 +1,9 @@
 import { type SnapshotFrom } from "xstate";
-import { gameMachine, type GameAnswer, type GameContext } from "./gameMachine.ts";
+import { gameMachine, GAME_ROUND_COUNT, type GameAnswer, type GameContext } from "./gameMachine.ts";
 import { LEVELS, type Level } from "./data/levels.ts";
 
 export const GAME_STORAGE_KEY = "pr-detective-game-state-v1";
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -18,8 +18,7 @@ export function restoreGameSnapshot(value: unknown): SnapshotFrom<typeof gameMac
   const context = saved.context;
   if (
     !Array.isArray(context.queue) ||
-    context.queue.length === 0 ||
-    context.queue.length > LEVELS.length ||
+    context.queue.length !== GAME_ROUND_COUNT ||
     !Array.isArray(context.answers)
   )
     return;
@@ -55,10 +54,6 @@ export function restoreGameSnapshot(value: unknown): SnapshotFrom<typeof gameMac
     score += Number(correct);
     answers.push({ level, guess: answer.guess, correct });
   }
-
-  // Keep the active case and previous decisions when the bank grows. Completed
-  // games remain historical results; replay always starts with the full bank.
-  if (saved.value !== "done") queue.push(...levels.values());
 
   const restored: GameContext = {
     gameId:
