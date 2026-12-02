@@ -50,6 +50,18 @@ describe("answer sounds", () => {
       playWithoutAudio(true, true);
     }).not.toThrow();
   });
+  it("uses the Safari-prefixed audio context when needed", async () => {
+    vi.resetModules();
+    const WebkitAudioContext = vi.fn(function () {
+      return audioContext;
+    });
+    vi.stubGlobal("window", { webkitAudioContext: WebkitAudioContext });
+    const { playAnswerSound: playWithWebkitAudio } = await import("./gameFeedback.ts");
+
+    playWithWebkitAudio(true, true);
+
+    expect(WebkitAudioContext).toHaveBeenCalledOnce();
+  });
   it("plays one matching cue for each answer result", () => {
     const context = stubAudioContext();
 

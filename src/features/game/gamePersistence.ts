@@ -1,5 +1,11 @@
 import { type SnapshotFrom } from "xstate";
-import { gameMachine, GAME_ROUND_COUNT, type GameAnswer, type GameContext } from "./gameMachine.ts";
+import {
+  createGameId,
+  gameMachine,
+  GAME_ROUND_COUNT,
+  type GameAnswer,
+  type GameContext,
+} from "./gameMachine.ts";
 import { LEVELS, type Level } from "./data/levels.ts";
 
 export const GAME_STORAGE_KEY = "pr-detective-game-state-v1";
@@ -59,12 +65,12 @@ export function restoreGameSnapshot(value: unknown): SnapshotFrom<typeof gameMac
     gameId:
       typeof context.gameId === "string" && /^[\da-f-]{36}$/i.test(context.gameId)
         ? context.gameId
-        : crypto.randomUUID(),
+        : createGameId(),
     queue,
     index,
     score,
     answers,
-    guess: saved.value === "reveal" ? answers.at(-1)!.guess : null,
+    guess: saved.value === "reveal" ? answers[answers.length - 1]!.guess : null,
   };
   return gameMachine.resolveState({ value: saved.value, context: restored });
 }
