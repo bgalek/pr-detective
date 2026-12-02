@@ -1,7 +1,10 @@
 import { useId, type ReactNode, type SyntheticEvent } from "react";
+import dialogPolyfill from "dialog-polyfill";
+import "dialog-polyfill/dist/dialog-polyfill.css";
 
 function showDialog(element: HTMLDialogElement | null) {
   if (!element) return;
+  if (typeof element.showModal !== "function") dialogPolyfill.registerDialog(element);
   element.showModal();
   return function closeDialog() {
     element.close();

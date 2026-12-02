@@ -1,9 +1,20 @@
 import { createActor } from "xstate";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { LEVELS } from "./data/levels.ts";
-import { GAME_ROUND_COUNT, gameMachine } from "./gameMachine.ts";
+import { createGameId, GAME_ROUND_COUNT, gameMachine } from "./gameMachine.ts";
 
 describe("gameMachine", () => {
+  it("creates a UUID when randomUUID is unavailable", () => {
+    const cryptoWithoutRandomUUID = {
+      getRandomValues: function fill(bytes: Uint8Array) {
+        bytes.fill(0);
+        return bytes;
+      },
+    } as unknown as Crypto;
+
+    expect(createGameId(cryptoWithoutRandomUUID)).toBe("00000000-0000-4000-8000-000000000000");
+  });
+
   it("randomly selects different sets of 10 cases", () => {
     const random = vi.spyOn(Math, "random");
     random.mockReturnValue(0);

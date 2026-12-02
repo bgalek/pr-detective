@@ -1,6 +1,15 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  css: {
+    transformer: "lightningcss",
+    lightningcss: {
+      drafts: { customMedia: true },
+    },
+  },
+  build: {
+    target: "safari12.1",
+  },
   staged: {
     "*": "vp check --fix",
   },

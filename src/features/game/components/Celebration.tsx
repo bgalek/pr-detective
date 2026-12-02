@@ -1,11 +1,14 @@
 import { useState, useSyncExternalStore } from "react";
 import Confetti from "react-confetti";
 
-function subscribeToMotion(onChange: () => void) {
+export function subscribeToMotion(onChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", onChange);
+  if (typeof media.addEventListener === "function") media.addEventListener("change", onChange);
+  else media.addListener(onChange);
   return function unsubscribe() {
-    media.removeEventListener("change", onChange);
+    if (typeof media.removeEventListener === "function")
+      media.removeEventListener("change", onChange);
+    else media.removeListener(onChange);
   };
 }
 
@@ -29,7 +32,15 @@ export default function Celebration() {
       recycle={false}
       tweenDuration={1800}
       gravity={0.16}
-      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 1000 }}
+      style={{
+        position: "fixed",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        pointerEvents: "none",
+        zIndex: 1000,
+      }}
       onConfettiComplete={finish}
     />
   );

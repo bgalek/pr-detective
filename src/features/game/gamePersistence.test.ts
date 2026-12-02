@@ -83,6 +83,22 @@ describe("saved games", function () {
     actor.stop();
     restored.stop();
   });
+  it("restores a revealed answer without Array.at support", function () {
+    const actor = createActor(gameMachine).start();
+    const first = actor.getSnapshot().context.queue[0];
+    actor.send({ type: "GUESS", isFake: first.fake });
+    const snapshot = actor.getPersistedSnapshot();
+    const originalAt = Array.prototype.at;
+    Array.prototype.at = undefined as unknown as typeof Array.prototype.at;
+    let restored: ReturnType<typeof restoreGameSnapshot>;
+    try {
+      restored = restoreGameSnapshot({ version: 2, snapshot });
+    } finally {
+      Array.prototype.at = originalAt;
+    }
+    expect(restored?.context.guess).toBe(first.fake);
+    actor.stop();
+  });
 
   it("restores completed results and replay still starts fresh", function () {
     const actor = createActor(gameMachine).start();

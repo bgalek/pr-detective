@@ -1,7 +1,12 @@
 let feedbackAudioContext: AudioContext | undefined;
 
 function getFeedbackAudioContext(): AudioContext {
-  const context = (feedbackAudioContext ??= new window.AudioContext());
+  const AudioContextConstructor =
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextConstructor) throw new Error("Audio is unavailable");
+
+  const context = (feedbackAudioContext ??= new AudioContextConstructor());
   if (context.state === "suspended") void context.resume().catch(() => {});
   return context;
 }
